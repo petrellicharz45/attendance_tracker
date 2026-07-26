@@ -6,7 +6,12 @@ class AppModal extends StatelessWidget {
   final VoidCallback? onClose;
   final double width;
 
-  const AppModal({required this.child, this.onClose, this.width = 360, super.key});
+  const AppModal({
+    required this.child,
+    this.onClose,
+    this.width = 360,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,15 +20,15 @@ class AppModal extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             onTap: onClose,
-            child: Container(
-              color: Colors.black.withOpacity(0.8),
-            ),
+            child: Container(color: Colors.black.withValues(alpha: 0.8)),
           ),
         ),
         Center(
           child: Container(
             width: width,
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.92),
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.92,
+            ),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: AppColors.card,
@@ -43,9 +48,7 @@ class AppModal extends StatelessWidget {
                   ),
                 Padding(
                   padding: EdgeInsets.only(top: onClose != null ? 8 : 0),
-                  child: SingleChildScrollView(
-                    child: child,
-                  ),
+                  child: SingleChildScrollView(child: child),
                 ),
               ],
             ),

@@ -14,11 +14,34 @@ dependencies:
   geolocator: ^12.0.0
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
+  firebase_core: ^4.12.1
+  cloud_firestore: ^6.7.1
+  flutter_svg: ^2.3.0
+  flutter_background_service: ^5.1.0
+  flutter_background_service_android: ^6.3.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+  assets:
+    - 66dc954f06db0a58c19150fd_m-kopa-navlogo.svg
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "tooling/goldens/mkopa_launcher_source.png"
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "tooling/goldens/mkopa_launcher_source.png"
+    background_color: "#080C14"
+    theme_color: "#080C14"
+  windows:
+    generate: true
+    image_path: "tooling/goldens/mkopa_launcher_source.png"
+    icon_size: 256

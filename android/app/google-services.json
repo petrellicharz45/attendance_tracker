@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "817263416281",
+    "project_id": "mkopa-attendance-tracker",
+    "storage_bucket": "mkopa-attendance-tracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:817263416281:android:8ab0eb6632daeb32d9ffc8",
+        "android_client_info": {
+          "package_name": "com.example.attendance_tracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBa_ufKAUuGAHdEhGztVaB9a3AVoqObKNg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

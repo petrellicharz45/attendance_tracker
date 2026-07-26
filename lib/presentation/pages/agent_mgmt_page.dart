@@ -4,6 +4,9 @@ import '../../core/theme.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../domain/entities/agent.dart';
 import '../widgets/avatar.dart';
+import '../widgets/card.dart';
+import '../widgets/pill.dart';
+import '../widgets/section_title.dart';
 
 class AgentMgmtPage extends StatefulWidget {
   const AgentMgmtPage({super.key});
@@ -22,12 +25,12 @@ class _AgentMgmtPageState extends State<AgentMgmtPage> {
     final r = await _bio.authenticate(reason: 'Enroll biometric for ${a.name}');
     if (!r) return;
     if (!mounted) return;
-      await _repo.updateAgent(a.copyWith(biometricEnrolled: true));
+    await _repo.updateAgent(a.copyWith(biometricEnrolled: true));
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Biometric enrolled')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Biometric enrolled')));
   }
 
   Future<void> _addAgent() async {
@@ -57,23 +60,44 @@ class _AgentMgmtPageState extends State<AgentMgmtPage> {
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _name,
-                  decoration: const InputDecoration(labelText: 'New agent name'),
+          child: AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionTitle('Add agent'),
+                const SizedBox(height: 6),
+                Text(
+                  'Create a new field record and enroll biometrics later.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSub),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: _phone,
-                  decoration: const InputDecoration(labelText: 'Phone'),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _name,
+                        decoration: const InputDecoration(
+                          labelText: 'Agent name',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _phone,
+                        decoration: const InputDecoration(labelText: 'Phone'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    ElevatedButton.icon(
+                      onPressed: _addAgent,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add'),
+                    ),
+                  ],
                 ),
-              ),
-              IconButton(onPressed: _addAgent, icon: const Icon(Icons.add)),
-            ],
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -88,31 +112,52 @@ class _AgentMgmtPageState extends State<AgentMgmtPage> {
                 itemCount: snap.data!.length,
                 itemBuilder: (context, i) {
                   final a = snap.data![i];
-                  return Card(
-                    color: AppColors.card,
-                    child: ListTile(
-                      leading: Avatar(name: a.name, size: 40),
-                      title:
-                          Text(a.name, style: TextStyle(color: AppColors.text)),
-                      subtitle: Text(
-                        '${a.shop} · ${a.phone} · ${a.biometricEnrolled ? "Bio ✓" : "No bio"}',
-                        style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: AppCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                      trailing: Wrap(
-                        spacing: 6,
-                        children: [
-                          TextButton(
-                            onPressed: () => _enroll(a),
-                            child: const Text('Enroll'),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Avatar(name: a.name, size: 40),
+                        title: Text(
+                          a.name,
+                          style: TextStyle(color: AppColors.text),
+                        ),
+                        subtitle: Text(
+                          '${a.shop} · ${a.region} · ${a.phone}',
+                          style: TextStyle(
+                            color: AppColors.textSub,
+                            fontSize: 11,
                           ),
-                          IconButton(
-                            onPressed: () async {
-                              await _repo.deleteAgent(a.id);
-                              if (mounted) setState(() {});
-                            },
-                            icon: const Icon(Icons.delete_outline),
-                          ),
-                        ],
+                        ),
+                        trailing: Wrap(
+                          spacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Pill(
+                              label: a.biometricEnrolled
+                                  ? 'Bio ready'
+                                  : 'No bio',
+                              color: a.biometricEnrolled
+                                  ? AppColors.green
+                                  : AppColors.yellow,
+                            ),
+                            TextButton(
+                              onPressed: () => _enroll(a),
+                              child: const Text('Enroll'),
+                            ),
+                            IconButton(
+                              onPressed: () async {
+                                await _repo.deleteAgent(a.id);
+                                if (mounted) setState(() {});
+                              },
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );

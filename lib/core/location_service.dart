@@ -1,5 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 
+import '../data/settings_repository_impl.dart';
+
 class ShopCoords {
   final double lat;
   final double lng;
@@ -55,9 +57,18 @@ class LocationService {
     return true;
   }
 
+  Future<Position?> getCurrentPosition() async {
+    final allowed = await _ensurePermission();
+    if (!allowed) return null;
+
+    return Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+  }
+
   Future<GeofenceResult> checkWithinRadius({
     required String shopName,
-    int radiusMeters = 8,
+    int? radiusMeters,
   }) async {
     final coords = shopLocations[shopName];
     if (coords == null) {
@@ -68,8 +79,8 @@ class LocationService {
       );
     }
 
-    final allowed = await _ensurePermission();
-    if (!allowed) {
+    final pos = await getCurrentPosition();
+    if (pos == null) {
       return const GeofenceResult(
         ok: false,
         distanceMeters: -1,
@@ -77,19 +88,17 @@ class LocationService {
       );
     }
 
-    final pos = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+    final settings = await SettingsRepositoryImpl().load();
+    final effectiveRadius = radiusMeters ?? settings.geofenceRadiusMeters;
 
     final distance = Geolocator.distanceBetween(
       pos.latitude,
       pos.longitude,
       coords.lat,
       coords.lng,
-    )
-        .round();
+    ).round();
 
-    if (distance <= radiusMeters) {
+    if (distance <= effectiveRadius) {
       return GeofenceResult(ok: true, distanceMeters: distance);
     }
 
@@ -97,8 +106,7 @@ class LocationService {
       ok: false,
       distanceMeters: distance,
       message:
-          'You are ${distance}m away from $shopName. Must be within ${radiusMeters}m to check in.',
+          'You are ${distance}m away from $shopName. Must be within ${effectiveRadius}m to check in.',
     );
   }
 }
-

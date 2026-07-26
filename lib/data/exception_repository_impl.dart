@@ -1,13 +1,19 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../core/firebase_bootstrap.dart';
 import '../domain/entities/exception.dart';
 import '../domain/repositories/exception_repository.dart';
 
 class ExceptionRepositoryImpl implements ExceptionRepository {
   ExceptionRepositoryImpl._();
-  static final ExceptionRepositoryImpl instance =
-      ExceptionRepositoryImpl._();
+  static final ExceptionRepositoryImpl instance = ExceptionRepositoryImpl._();
   factory ExceptionRepositoryImpl() => instance;
 
-  final List<ExceptionRecord> _exceptions = _seed();
+  final List<ExceptionRecord> _exceptions = [];
+  bool _loaded = false;
+
+  CollectionReference<Map<String, dynamic>> get _collection =>
+      FirebaseFirestore.instance.collection('exceptions');
 
   static List<ExceptionRecord> _seed() => [
     ExceptionRecord(
@@ -64,15 +70,129 @@ class ExceptionRepositoryImpl implements ExceptionRepository {
     _exceptions
       ..clear()
       ..addAll(_seed());
+    _loaded = true;
+  }
+
+  Future<void> load() async {
+    if (_loaded) return;
+
+    if (!FirebaseBootstrap.isSupportedPlatform) {
+      reset();
+      return;
+    }
+
+    try {
+      await _seedMissingExceptions();
+      final snap = await _collection.get();
+      final loaded =
+          snap.docs
+              .map((doc) => _fromMap(doc.id, doc.data()))
+              .whereType<ExceptionRecord>()
+              .toList()
+            ..sort((a, b) => b.id.compareTo(a.id));
+
+      if (loaded.isEmpty) {
+        reset();
+        return;
+      }
+
+      _exceptions
+        ..clear()
+        ..addAll(loaded);
+      _loaded = true;
+    } catch (_) {
+      reset();
+    }
+  }
+
+  Future<void> _ensureLoaded() async {
+    if (_loaded) return;
+    await load();
+  }
+
+  Future<void> _seedMissingExceptions() async {
+    final batch = FirebaseFirestore.instance.batch();
+
+    for (final record in _seed()) {
+      final ref = _collection.doc('${record.id}');
+      final snap = await ref.get();
+      final data = snap.data();
+      if (!snap.exists || data == null || data.isEmpty) {
+        batch.set(ref, _toMap(record), SetOptions(merge: true));
+      }
+    }
+
+    await batch.commit();
+  }
+
+  Map<String, dynamic> _toMap(ExceptionRecord record) {
+    return {
+      'id': record.id,
+      'scId': record.scId,
+      'scName': record.scName,
+      'shop': record.shop,
+      'region': record.region,
+      'tl': record.tl,
+      'date': record.date,
+      'leftAt': record.leftAt,
+      'returnedAt': record.returnedAt,
+      'durationMins': record.durationMins,
+      'maxDistanceM': record.maxDistanceM,
+      'escalated': record.escalated,
+      'escalateReason': record.escalateReason,
+      'isActive': record.isActive,
+    };
+  }
+
+  ExceptionRecord? _fromMap(String docId, Map<String, dynamic> data) {
+    final parsedId = data['id'] is int
+        ? data['id'] as int
+        : int.tryParse('${data['id'] ?? docId}');
+    final parsedScId = data['scId'] is int
+        ? data['scId'] as int
+        : int.tryParse('${data['scId'] ?? ''}');
+    final parsedDistance = data['maxDistanceM'] is int
+        ? data['maxDistanceM'] as int
+        : int.tryParse('${data['maxDistanceM'] ?? 0}');
+    if (parsedId == null || parsedScId == null || parsedDistance == null) {
+      return null;
+    }
+
+    return ExceptionRecord(
+      id: parsedId,
+      scId: parsedScId,
+      scName: '${data['scName'] ?? 'Unknown Agent'}',
+      shop: '${data['shop'] ?? ''}',
+      region: '${data['region'] ?? ''}',
+      tl: '${data['tl'] ?? ''}',
+      date: '${data['date'] ?? ''}',
+      leftAt: '${data['leftAt'] ?? ''}',
+      returnedAt: data['returnedAt'] as String?,
+      durationMins: data['durationMins'] is int
+          ? data['durationMins'] as int
+          : null,
+      maxDistanceM: parsedDistance,
+      escalated: data['escalated'] == true,
+      escalateReason: data['escalateReason'] as String?,
+      isActive: data['isActive'] == true,
+    );
   }
 
   @override
   Future<List<ExceptionRecord>> getExceptions() async {
-    return _exceptions;
+    await _ensureLoaded();
+    return List.unmodifiable(_exceptions);
   }
 
   @override
   Future<void> addException(ExceptionRecord record) async {
-    _exceptions.add(record);
+    await _ensureLoaded();
+    _exceptions.insert(0, record);
+
+    if (FirebaseBootstrap.isSupportedPlatform) {
+      await _collection
+          .doc('${record.id}')
+          .set(_toMap(record), SetOptions(merge: true));
+    }
   }
 }

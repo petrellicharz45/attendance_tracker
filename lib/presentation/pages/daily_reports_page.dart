@@ -3,6 +3,9 @@ import '../../core/attendance_helpers.dart';
 import '../../core/theme.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
+import '../widgets/avatar.dart';
+import '../widgets/card.dart';
+import '../widgets/pill.dart';
 import '../widgets/section_title.dart';
 
 class DailyReportsPage extends StatelessWidget {
@@ -25,21 +28,36 @@ class DailyReportsPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             const SectionTitle('Daily Report'),
+            const SizedBox(height: 6),
+            Text(
+              'Attendance status for today across the field team.',
+              style: TextStyle(fontSize: 13, color: AppColors.textSub),
+            ),
             const SizedBox(height: 12),
             ...snap.data!.map((a) {
               final d = att.rawMap[a.id]?[ds];
               final st = d?.status ?? 'none';
-              return Card(
-                child: ListTile(
-                  title: Text(a.name, style: TextStyle(color: AppColors.text)),
-                  subtitle: Text('${a.shop} · $ds',
-                      style: TextStyle(color: AppColors.muted, fontSize: 12)),
-                  trailing: Text(
-                    st == 'none' ? '—' : statusLabel(st),
-                    style: TextStyle(
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Avatar(name: a.name, size: 40),
+                    title: Text(
+                      a.name,
+                      style: TextStyle(color: AppColors.text),
+                    ),
+                    subtitle: Text(
+                      '${a.shop} · $ds',
+                      style: TextStyle(color: AppColors.textSub, fontSize: 12),
+                    ),
+                    trailing: Pill(
+                      label: st == 'none' ? 'No record' : statusLabel(st),
                       color: st == 'none' ? AppColors.muted : statusColor(st),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

@@ -10,6 +10,7 @@ import '../../domain/entities/agent.dart';
 import '../../domain/entities/attendance_day.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
+import '../widgets/section_title.dart';
 
 class AgentProfileScreen extends StatefulWidget {
   const AgentProfileScreen({super.key});
@@ -27,7 +28,8 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
   @override
   void initState() {
     super.initState();
-    agentRepo.getAgentById(1).then((a) {
+    final currentAgentId = AppSession.current?.agentId ?? 1;
+    agentRepo.getAgentById(currentAgentId).then((a) {
       setState(() {
         agent = a;
       });
@@ -74,16 +76,12 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
               final route = role == AppRole.teamLead
                   ? '/tl-shell'
                   : role == AppRole.admin
-                      ? '/admin-shell'
-                      : role == AppRole.superAdmin
-                          ? '/sa-shell'
-                          : '/';
+                  ? '/admin-shell'
+                  : role == AppRole.superAdmin
+                  ? '/sa-shell'
+                  : '/';
               if (!context.mounted) return;
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                route,
-                (r) => false,
-              );
+              Navigator.pushNamedAndRemoveUntil(context, route, (r) => false);
             },
           ),
         ],
@@ -95,67 +93,117 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Avatar(name: agent!.name, size: 54),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(agent!.name,
+                  AppCard(
+                    child: Row(
+                      children: [
+                        Avatar(name: agent!.name, size: 54),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                agent!.name,
                                 style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.text)),
-                            Text('${agent!.shop} · ${agent!.region}',
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.text,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${agent!.shop} · ${agent!.region}',
                                 style: TextStyle(
-                                    fontSize: 12, color: AppColors.textSub)),
-                            Text('TL: ${agent!.tl} · ${agent!.phone}',
+                                  fontSize: 12,
+                                  color: AppColors.textSub,
+                                ),
+                              ),
+                              Text(
+                                'TL: ${agent!.tl} · ${agent!.phone}',
                                 style: TextStyle(
-                                    fontSize: 11, color: AppColors.muted)),
-                            Pill(
+                                  fontSize: 11,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Pill(
                                 label: agent!.status,
                                 color: agent!.status == 'active'
                                     ? AppColors.green
-                                    : AppColors.muted),
-                          ],
+                                    : AppColors.muted,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 22),
-                  Text('Attendance',
-                      style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.accent)),
+                  const SectionTitle('Attendance'),
                   const SizedBox(height: 12),
                   Expanded(
                     child: ListView.builder(
                       itemCount: attendance.length,
                       itemBuilder: (context, i) {
                         final rec = attendance[i];
-                        return AppCard(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 14),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(rec.dateIso,
-                                  style: TextStyle(
-                                      fontSize: 13, color: AppColors.text)),
-                              Pill(
-                                  label: statusLabel(rec.status),
-                                  color: statusColor(rec.status)),
-                              if (rec.score != null)
-                                Text(
-                                  '${rec.score}%',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      color: statusColor(rec.status)),
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: AppCard(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 14,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        rec.dateIso,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        rec.checkin != null
+                                            ? 'In ${rec.checkin}${rec.checkout != null ? " · Out ${rec.checkout}" : ""}'
+                                            : 'No check-in recorded',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.textSub,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                            ],
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Pill(
+                                      label: statusLabel(rec.status),
+                                      color: statusColor(rec.status),
+                                    ),
+                                    if (rec.score != null) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '${rec.score}%',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          color: statusColor(rec.status),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       },

@@ -9,8 +9,8 @@ String initials(String name) {
   final safe = raw.isEmpty
       ? trimmed[0]
       : raw.length >= 2
-          ? raw.substring(0, 2)
-          : raw;
+      ? raw.substring(0, 2)
+      : raw;
   return safe.toUpperCase();
 }
 
@@ -19,7 +19,12 @@ class Avatar extends StatelessWidget {
   final double size;
   final Color color;
 
-  const Avatar({required this.name, this.size = 36, this.color = AppColors.accent, super.key});
+  const Avatar({
+    required this.name,
+    this.size = 36,
+    this.color = AppColors.accent,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +32,9 @@ class Avatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.13),
+        color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(size / 2),
-        border: Border.all(color: color.withOpacity(0.5), width: 1.5),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
       ),
       alignment: Alignment.center,
       child: Text(

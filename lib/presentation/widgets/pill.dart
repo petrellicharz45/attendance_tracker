@@ -5,7 +5,12 @@ class Pill extends StatelessWidget {
   final Color color;
   final bool small;
 
-  const Pill({required this.label, required this.color, this.small = false, super.key});
+  const Pill({
+    required this.label,
+    required this.color,
+    this.small = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +20,9 @@ class Pill extends StatelessWidget {
         horizontal: small ? 6 : 9,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.13),
+        color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withOpacity(0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Text(
         label.toUpperCase(),

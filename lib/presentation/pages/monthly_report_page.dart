@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
+import '../widgets/avatar.dart';
+import '../widgets/card.dart';
+import '../widgets/score_pill.dart';
 import '../widgets/section_title.dart';
 
 class MonthlyReportPage extends StatelessWidget {
@@ -21,6 +24,11 @@ class MonthlyReportPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             const SectionTitle('Monthly Summary'),
+            const SizedBox(height: 6),
+            Text(
+              'Average attendance score for each active agent this month.',
+              style: TextStyle(fontSize: 13, color: AppColors.textSub),
+            ),
             const SizedBox(height: 12),
             ...snap.data!.map((a) {
               final days = att.rawMap[a.id]?.values ?? [];
@@ -32,15 +40,26 @@ class MonthlyReportPage extends StatelessWidget {
                 }
               }
               final avg = n == 0 ? 0 : (sum / n).round();
-              return Card(
-                child: ListTile(
-                  title: Text(a.name, style: TextStyle(color: AppColors.text)),
-                  subtitle: Text(a.shop,
-                      style: TextStyle(color: AppColors.muted, fontSize: 12)),
-                  trailing: Text('$avg%',
-                      style: TextStyle(
-                          color: avg >= 75 ? AppColors.green : AppColors.yellow,
-                          fontWeight: FontWeight.w900)),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Avatar(name: a.name, size: 40),
+                    title: Text(
+                      a.name,
+                      style: TextStyle(color: AppColors.text),
+                    ),
+                    subtitle: Text(
+                      a.shop,
+                      style: TextStyle(color: AppColors.textSub, fontSize: 12),
+                    ),
+                    trailing: ScorePill(score: avg),
+                  ),
                 ),
               );
             }),

@@ -11,25 +11,23 @@ class SectionTitle extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 3,
-          height: 14,
+          width: 8,
+          height: 8,
           decoration: BoxDecoration(
             color: AppColors.accent,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(99),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Text(
-          title.toUpperCase(),
+          title,
           style: const TextStyle(
-            fontSize: 10,
+            fontSize: 15,
             fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
-            color: AppColors.accent,
+            color: AppColors.text,
           ),
         ),
       ],
     );
   }
 }
-

@@ -4,7 +4,9 @@ import '../../core/theme.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
 import '../widgets/avatar.dart';
+import '../widgets/card.dart';
 import '../widgets/pill.dart';
+import '../widgets/section_title.dart';
 
 class MgmtDashboardPage extends StatelessWidget {
   const MgmtDashboardPage({super.key});
@@ -44,6 +46,11 @@ class MgmtDashboardPage extends StatelessWidget {
                 color: AppColors.text,
               ),
             ),
+            const SizedBox(height: 6),
+            Text(
+              'Daily visibility across active field teams.',
+              style: TextStyle(fontSize: 13, color: AppColors.textSub),
+            ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 10,
@@ -57,38 +64,44 @@ class MgmtDashboardPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            Text(
-              'ALL ACTIVE AGENTS — TODAY',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: AppColors.accent,
-              ),
-            ),
+            const SectionTitle('Active agents today'),
             const SizedBox(height: 10),
             ...list.map((a) {
               final rec = att.rawMap[a.id]?[ds];
               final st = rec?.status ?? 'absent';
-              return Card(
-                color: AppColors.card,
-                child: ListTile(
-                  leading: Avatar(name: a.name, size: 36),
-                  title: Text(a.name,
-                      style: TextStyle(color: AppColors.text, fontSize: 13)),
-                  subtitle: Text(
-                    '${a.shop} · ${a.region}',
-                    style: TextStyle(color: AppColors.muted, fontSize: 11),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
                   ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (rec?.checkin != null)
-                        Text('In: ${rec!.checkin}',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Avatar(name: a.name, size: 36),
+                    title: Text(
+                      a.name,
+                      style: TextStyle(color: AppColors.text, fontSize: 13),
+                    ),
+                    subtitle: Text(
+                      '${a.shop} · ${a.region}',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (rec?.checkin != null)
+                          Text(
+                            'In: ${rec!.checkin}',
                             style: TextStyle(
-                                fontSize: 11, color: AppColors.textSub)),
-                      const SizedBox(width: 6),
-                      Pill(label: statusLabel(st), color: statusColor(st)),
-                    ],
+                              fontSize: 11,
+                              color: AppColors.textSub,
+                            ),
+                          ),
+                        const SizedBox(width: 6),
+                        Pill(label: statusLabel(st), color: statusColor(st)),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -101,21 +114,40 @@ class MgmtDashboardPage extends StatelessWidget {
 
   Widget _kpi(String l, String v, Color c) {
     return Container(
-      width: 100,
-      padding: const EdgeInsets.all(12),
+      width: 112,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 20,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(v,
-              style: TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.w900, color: c)),
-          Text(l,
-              style: TextStyle(
-                  fontSize: 9, color: AppColors.muted, letterSpacing: 0.5)),
+          Text(
+            v,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: c,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l,
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.textSub,
+              letterSpacing: 0.2,
+            ),
+          ),
         ],
       ),
     );

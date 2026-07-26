@@ -1,13 +1,13 @@
 import 'app_role.dart';
-import 'demo_accounts.dart';
+import '../domain/entities/app_user.dart';
 
 class AppSession {
   AppSession._();
-  static DemoAccount? current;
+  static AppUser? current;
   static bool checkedIn = false;
   static bool monitoringLive = false;
 
-  static void login(DemoAccount a) {
+  static void login(AppUser a) {
     current = a;
     checkedIn = false;
     monitoringLive = false;

@@ -3,6 +3,8 @@ import '../../core/attendance_helpers.dart';
 import '../../core/theme.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
+import '../widgets/card.dart';
+import '../widgets/pill.dart';
 import '../widgets/section_title.dart';
 
 class AnalyticsPage extends StatelessWidget {
@@ -31,25 +33,38 @@ class AnalyticsPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             const SectionTitle('Analytics'),
+            const SizedBox(height: 6),
+            Text(
+              'Status distribution across the loaded attendance records.',
+              style: TextStyle(fontSize: 13, color: AppColors.textSub),
+            ),
             const SizedBox(height: 12),
-            ...stats.entries.map((e) => Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(statusLabel(e.key),
-                              style: TextStyle(color: AppColors.text)),
-                        ),
-                        Text('${e.value}',
-                            style: TextStyle(
-                                color: statusColor(e.key),
-                                fontWeight: FontWeight.w800)),
-                      ],
-                    ),
+            ...stats.entries.map((e) {
+              final color = statusColor(e.key);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-                )),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          statusLabel(e.key),
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Pill(label: '${e.value}', color: color),
+                    ],
+                  ),
+                ),
+              );
+            }),
           ],
         );
       },

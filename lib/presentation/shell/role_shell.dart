@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/app_role.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../data/appearance_repository_impl.dart';
+import '../widgets/brand_logo.dart';
 import '../pages/agent_mgmt_page.dart';
 import '../pages/analytics_page.dart';
 import '../pages/appearance_page.dart';
@@ -29,6 +31,7 @@ class _RoleShellState extends State<RoleShell> {
   int _index = 0;
   late List<Widget> _pages;
   late List<String> _labels;
+  late List<IconData> _icons;
 
   @override
   void initState() {
@@ -43,7 +46,22 @@ class _RoleShellState extends State<RoleShell> {
           AnalyticsPage(),
           ExceptionsFullPage(),
         ];
-        _labels = ['Dashboard', 'Approvals', 'Daily', 'Monthly', 'Analytics', 'Exc'];
+        _labels = [
+          'Dashboard',
+          'Approvals',
+          'Daily',
+          'Monthly',
+          'Analytics',
+          'Exceptions',
+        ];
+        _icons = [
+          Icons.dashboard_outlined,
+          Icons.fact_check_outlined,
+          Icons.today_outlined,
+          Icons.calendar_month_outlined,
+          Icons.insights_outlined,
+          Icons.warning_amber_rounded,
+        ];
         break;
       case AppRole.admin:
         _pages = const [
@@ -59,7 +77,28 @@ class _RoleShellState extends State<RoleShell> {
           SettingsPage(),
         ];
         _labels = [
-          'Dash', 'Map', 'Appr', 'Daily', 'Month', 'Analyt', 'Exc', 'Agents', 'Audit', 'Set'
+          'Dashboard',
+          'Map',
+          'Approvals',
+          'Daily',
+          'Monthly',
+          'Analytics',
+          'Exceptions',
+          'Agents',
+          'Audit',
+          'Settings',
+        ];
+        _icons = [
+          Icons.dashboard_outlined,
+          Icons.map_outlined,
+          Icons.fact_check_outlined,
+          Icons.today_outlined,
+          Icons.calendar_month_outlined,
+          Icons.insights_outlined,
+          Icons.warning_amber_rounded,
+          Icons.groups_outlined,
+          Icons.receipt_long_outlined,
+          Icons.settings_outlined,
         ];
         break;
       case AppRole.superAdmin:
@@ -78,49 +117,59 @@ class _RoleShellState extends State<RoleShell> {
           DangerPage(),
         ];
         _labels = [
-          'Dash', 'Map', 'Appr', 'Daily', 'Month', 'Analyt', 'Exc', 'Agents', 'Audit', 'Set', 'Look', '⚠'
+          'Dashboard',
+          'Map',
+          'Approvals',
+          'Daily',
+          'Monthly',
+          'Analytics',
+          'Exceptions',
+          'Agents',
+          'Audit',
+          'Settings',
+          'Appearance',
+          'Reset',
+        ];
+        _icons = [
+          Icons.dashboard_outlined,
+          Icons.map_outlined,
+          Icons.fact_check_outlined,
+          Icons.today_outlined,
+          Icons.calendar_month_outlined,
+          Icons.insights_outlined,
+          Icons.warning_amber_rounded,
+          Icons.groups_outlined,
+          Icons.receipt_long_outlined,
+          Icons.settings_outlined,
+          Icons.palette_outlined,
+          Icons.gpp_bad_outlined,
         ];
         break;
       default:
         _pages = [const SizedBox()];
         _labels = [];
+        _icons = [];
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final branding = AppearanceRepositoryImpl().current;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         title: Row(
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                gradient: const LinearGradient(
-                  colors: [AppColors.accent, Color(0xFFDC2626)],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'S',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  color: Colors.white,
-                ),
-              ),
-            ),
+            BrandLogo(logoUrl: branding.logoUrl, width: 78, height: 18),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'MKOPA Attendance Tracker',
+                    branding.appName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -150,7 +199,11 @@ class _RoleShellState extends State<RoleShell> {
             icon: const Icon(Icons.logout),
             onPressed: () {
               AppSession.logout();
-              Navigator.pushNamedAndRemoveUntil(context, '/login', (_) => false);
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/login',
+                (_) => false,
+              );
             },
           ),
         ],
@@ -162,7 +215,7 @@ class _RoleShellState extends State<RoleShell> {
         ),
       ),
       bottomNavigationBar: Container(
-        height: 56,
+        height: 78,
         decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.border)),
@@ -176,22 +229,35 @@ class _RoleShellState extends State<RoleShell> {
               onTap: () => setState(() => _index = i),
               child: Container(
                 alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: sel ? AppColors.accent : Colors.transparent,
-                      width: 2,
-                    ),
+                  color: sel ? AppColors.accentGlow : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: sel ? AppColors.borderHi : Colors.transparent,
                   ),
                 ),
-                child: Text(
-                  _labels[i],
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: sel ? FontWeight.w800 : FontWeight.w500,
-                    color: sel ? AppColors.accent : AppColors.muted,
-                  ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _icons[i],
+                      size: 16,
+                      color: sel ? AppColors.accent : AppColors.muted,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _labels[i],
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                        color: sel ? AppColors.accent : AppColors.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );

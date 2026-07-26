@@ -61,13 +61,15 @@ class CheckInSteps extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 2),
-          const Text('Checking your location…',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: AppColors.text,
-              )),
+          const Text(
+            'Checking your location…',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              color: AppColors.text,
+            ),
+          ),
           const SizedBox(height: 10),
           const Icon(Icons.my_location, color: AppColors.accent, size: 44),
           const SizedBox(height: 10),
@@ -82,8 +84,10 @@ class CheckInSteps extends StatelessWidget {
           ),
           if (errorMsg.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(errorMsg,
-                style: const TextStyle(fontSize: 11, color: AppColors.red)),
+            Text(
+              errorMsg,
+              style: const TextStyle(fontSize: 11, color: AppColors.red),
+            ),
           ],
         ],
       );
@@ -107,23 +111,25 @@ class CheckInSteps extends StatelessWidget {
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.green.withOpacity(0.08),
-              border: Border.all(color: AppColors.green.withOpacity(0.2)),
+              color: AppColors.green.withValues(alpha: 0.08),
+              border: Border.all(color: AppColors.green.withValues(alpha: 0.2)),
               borderRadius: BorderRadius.circular(10),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('📍 $shop',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.green,
-                      fontWeight: FontWeight.w800,
-                    )),
+                Text(
+                  '📍 $shop',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.green,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Text(
-                  'Distance: ${geoDistance ?? 0}m — within 8m ✓',
+                  'Distance: ${geoDistance ?? 0}m — within allowed radius ✓',
                   style: TextStyle(fontSize: 12, color: AppColors.textSub),
                 ),
               ],
@@ -163,8 +169,8 @@ class CheckInSteps extends StatelessWidget {
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: AppColors.red.withOpacity(0.08),
-            border: Border.all(color: AppColors.red.withOpacity(0.25)),
+            color: AppColors.red.withValues(alpha: 0.08),
+            border: Border.all(color: AppColors.red.withValues(alpha: 0.25)),
             borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -181,7 +187,7 @@ class CheckInSteps extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Maximum allowed: 8m. Move closer to the entrance.',
+                'Move closer to the shop and retry.',
                 style: TextStyle(fontSize: 12, color: AppColors.textSub),
               ),
             ],
@@ -201,7 +207,10 @@ class CheckInSteps extends StatelessWidget {
         ),
         if (errorMsg.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Text(errorMsg, style: const TextStyle(fontSize: 11, color: AppColors.red)),
+          Text(
+            errorMsg,
+            style: const TextStyle(fontSize: 11, color: AppColors.red),
+          ),
         ],
       ],
     );
@@ -214,8 +223,8 @@ class CheckInSteps extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.green.withOpacity(0.08),
-            border: Border.all(color: AppColors.green.withOpacity(0.2)),
+            color: AppColors.green.withValues(alpha: 0.08),
+            border: Border.all(color: AppColors.green.withValues(alpha: 0.2)),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
@@ -322,10 +331,7 @@ class CheckInSteps extends StatelessWidget {
         ),
         if (errorMsg.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Text(
-            errorMsg,
-            style: TextStyle(fontSize: 11, color: AppColors.red),
-          ),
+          Text(errorMsg, style: TextStyle(fontSize: 11, color: AppColors.red)),
         ],
       ],
     );
@@ -337,8 +343,7 @@ class CheckInSteps extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.check_circle,
-            color: AppColors.green, size: 52),
+        const Icon(Icons.check_circle, color: AppColors.green, size: 52),
         const SizedBox(height: 12),
         Text(
           'Checked In!',
@@ -367,14 +372,20 @@ class CheckInSteps extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('✅ Location verified — ${geoDistance ?? 0}m from service centre',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(
+                '✅ Location verified — ${geoDistance ?? 0}m from service centre',
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
               const SizedBox(height: 6),
-              Text('✅ Geotagged selfie captured',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(
+                '✅ Geotagged selfie captured',
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
               const SizedBox(height: 6),
-              Text('✅ Fingerprint authenticated',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(
+                '✅ Fingerprint authenticated',
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
             ],
           ),
         ),
@@ -382,4 +393,3 @@ class CheckInSteps extends StatelessWidget {
     );
   }
 }
-

@@ -10,6 +10,7 @@ import '../../data/exception_repository_impl.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
 import '../../data/audit_repository_impl.dart';
+import '../../data/presence_repository_impl.dart';
 import '../../core/session.dart';
 import '../../core/live_monitor_service.dart';
 
@@ -47,6 +48,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
   final _location = LocationService();
   final _exceptions = ExceptionRepositoryImpl();
   final _agents = AgentRepositoryImpl();
+  final _presence = PresenceRepositoryImpl();
 
   @override
   void initState() {
@@ -78,7 +80,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
           region: widget.region,
           tl: agent?.tl ?? '-',
           date: now.toIso8601String().split('T')[0],
-          leftAt: '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+          leftAt:
+              '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
           returnedAt: null,
           durationMins: null,
           maxDistanceM: res.distanceMeters >= 0 ? res.distanceMeters : 0,
@@ -107,11 +110,17 @@ class _CheckInScreenState extends State<CheckInScreen> {
       checkinTimeText =
           '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
       late = now.hour > 8 || (now.hour == 8 && now.minute > 15);
-      await _completeCheckIn(checkinTimeText);
+      final trackingMessage = await _completeCheckIn(checkinTimeText);
+      if (!mounted) return;
       setState(() {
         fingerprintOk = true;
         step = 'done';
       });
+      if (trackingMessage != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(trackingMessage)));
+      }
     } else {
       setState(() {
         errorMsg = 'Fingerprint not verified.';
@@ -119,16 +128,24 @@ class _CheckInScreenState extends State<CheckInScreen> {
     }
   }
 
-  Future<void> _completeCheckIn(String checkinTime) async {
+  Future<String?> _completeCheckIn(String checkinTime) async {
     final a = await _agents.getAgentById(widget.agentId);
-    if (a == null) return;
-    await AttendanceRepositoryImpl().recordCheckIn(a.id, checkinTime: checkinTime);
-    await AuditRepositoryImpl().add(
-      '${a.name} checked in — ${a.shop}',
-      a.name,
+    if (a == null) return null;
+    await AttendanceRepositoryImpl().recordCheckIn(
+      a.id,
+      checkinTime: checkinTime,
+    );
+    await AuditRepositoryImpl().add('${a.name} checked in — ${a.shop}', a.name);
+    await _presence.upsertPresence(
+      agentId: a.id,
+      agentName: a.name,
+      shop: a.shop,
+      region: a.region,
+      isActive: true,
+      status: 'checked-in',
     );
     AppSession.checkedIn = true;
-    LiveMonitorService.start(
+    return LiveMonitorService.start(
       shopName: widget.shop,
       agentId: a.id,
       scName: a.name,
@@ -190,15 +207,20 @@ class _CheckInScreenState extends State<CheckInScreen> {
           IconButton(
             icon: const Icon(Icons.assignment),
             tooltip: 'Leave',
-            onPressed: () => Navigator.pushNamed(context, '/leave', arguments: {
-                  'name': widget.agentName,
-                  'agentId': widget.agentId,
-                }),
+            onPressed: () => Navigator.pushNamed(
+              context,
+              '/leave',
+              arguments: {'name': widget.agentName, 'agentId': widget.agentId},
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.person),
             tooltip: 'Profile',
-            onPressed: () => Navigator.pushNamed(context, '/agent', arguments: {'name': widget.agentName}),
+            onPressed: () => Navigator.pushNamed(
+              context,
+              '/agent',
+              arguments: {'name': widget.agentName},
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.warning),
@@ -209,11 +231,28 @@ class _CheckInScreenState extends State<CheckInScreen> {
       ),
       body: Center(
         child: AppModal(
-          width: 390,
+          width: 420,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Daily Check-In', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent, fontSize: 14)),
+              Text(
+                'Daily Check-In',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.text,
+                  fontSize: 22,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Confirm your location, verify identity, and record today’s attendance.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.5,
+                  color: AppColors.textSub,
+                ),
+              ),
               const SizedBox(height: 16),
               CheckInHeader(
                 agentName: widget.agentName,
@@ -243,6 +282,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.surface,
+                    foregroundColor: AppColors.text,
                   ),
                   child: const Text('Done'),
                 ),

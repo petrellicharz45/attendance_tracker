@@ -4,11 +4,15 @@ import '../../core/date_fmt.dart';
 import '../../core/live_monitor_service.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../data/appearance_repository_impl.dart';
 import '../widgets/avatar.dart';
+import '../widgets/brand_logo.dart';
+import '../widgets/card.dart';
 import '../widgets/pill.dart';
 import '../../data/agent_repository_impl.dart';
 import '../../data/attendance_repository_impl.dart';
 import '../widgets/score_pill.dart';
+import '../widgets/section_title.dart';
 import '../../domain/entities/attendance_day.dart';
 
 class ScHomeScreen extends StatefulWidget {
@@ -36,37 +40,22 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final branding = AppearanceRepositoryImpl().current;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         title: Row(
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                gradient: const LinearGradient(
-                  colors: [AppColors.accent, Color(0xFFDC2626)],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'S',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                ),
-              ),
-            ),
+            BrandLogo(logoUrl: branding.logoUrl, width: 78, height: 18),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'MKOPA Attendance Tracker',
+                    branding.appName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -76,11 +65,8 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                     ),
                   ),
                   Text(
-                    'StockTrack',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: AppColors.muted,
-                    ),
+                    branding.tagline,
+                    style: TextStyle(fontSize: 10, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -126,45 +112,58 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-              children: [
-                Avatar(name: widget.agentName, size: 46),
-                const SizedBox(width: 14),
-                FutureBuilder(
-                  future: _agentRepo.getByName(widget.agentName),
-                  builder: (context, snapshot) {
-                    final tl = snapshot.data?.tl ?? 'TL';
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.agentName,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.text,
-                          ),
-                        ),
-                        Text(
-                          '${widget.shop} · ${widget.region}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSub,
-                          ),
-                        ),
-                        Text(
-                          'TL: $tl',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+              AppCard(
+                child: Row(
+                  children: [
+                    Avatar(name: widget.agentName, size: 52),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: FutureBuilder(
+                        future: _agentRepo.getByName(widget.agentName),
+                        builder: (context, snapshot) {
+                          final tl = snapshot.data?.tl ?? 'TL';
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Good to see you,',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSub,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.agentName,
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.text,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${widget.shop} · ${widget.region}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSub,
+                                ),
+                              ),
+                              Text(
+                                'Team Lead: $tl',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
               const SizedBox(height: 22),
               FutureBuilder(
                 future: Future.wait([
@@ -194,16 +193,22 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                           final showScore = todayRec?.score != null;
                           return Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.card,
                               borderRadius: BorderRadius.circular(14),
-                          border: Border(
-                            left: BorderSide(color: pillColor, width: 4),
-                            top: const BorderSide(color: AppColors.border),
-                            right: const BorderSide(color: AppColors.border),
-                            bottom: const BorderSide(color: AppColors.border),
-                          ),
+                              border: Border(
+                                left: BorderSide(color: pillColor, width: 4),
+                                top: const BorderSide(color: AppColors.border),
+                                right: const BorderSide(
+                                  color: AppColors.border,
+                                ),
+                                bottom: const BorderSide(
+                                  color: AppColors.border,
+                                ),
+                              ),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,13 +280,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
-                            '📍 Check In / Out',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                            ),
-                          ),
+                          child: const Text('Check in or update today'),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -306,26 +305,11 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: Text(
-                            '🗓 Apply for Leave',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                              color: AppColors.text,
-                            ),
-                          ),
+                          child: Text('Apply for leave'),
                         ),
                       ),
                       const SizedBox(height: 20),
-                      Text(
-                        'MY 7-DAY RECORD',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.14,
-                          color: AppColors.accent,
-                        ),
-                      ),
+                      const SectionTitle('Last 7 days'),
                       const SizedBox(height: 10),
                       ListView.builder(
                         itemCount: last7.length,
@@ -337,8 +321,8 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                           final sub = rec.status == 'leave'
                               ? (rec.leaveType ?? 'On Leave')
                               : (rec.checkin != null
-                                  ? 'In ${rec.checkin}${rec.checkout != null ? " · Out ${rec.checkout}" : ""}'
-                                  : '');
+                                    ? 'In ${rec.checkin}${rec.checkout != null ? " · Out ${rec.checkout}" : ""}'
+                                    : '');
                           return Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             padding: const EdgeInsets.symmetric(
@@ -351,10 +335,12 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                               border: Border(
                                 left: BorderSide(color: c, width: 3),
                                 top: const BorderSide(color: AppColors.border),
-                                right:
-                                    const BorderSide(color: AppColors.border),
-                                bottom:
-                                    const BorderSide(color: AppColors.border),
+                                right: const BorderSide(
+                                  color: AppColors.border,
+                                ),
+                                bottom: const BorderSide(
+                                  color: AppColors.border,
+                                ),
                               ),
                             ),
                             child: Row(
@@ -409,9 +395,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          border: Border(
-            top: BorderSide(color: AppColors.border),
-          ),
+          border: Border(top: BorderSide(color: AppColors.border)),
         ),
         child: Row(
           children: [
@@ -479,4 +463,3 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
     );
   }
 }
-

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'core/app_role.dart';
+import 'core/android_background_tracking_service.dart';
+import 'core/firebase_bootstrap.dart';
 import 'core/theme.dart';
-import 'data/agent_seed.dart';
+import 'data/agent_repository_impl.dart';
+import 'data/appearance_repository_impl.dart';
 import 'data/attendance_repository_impl.dart';
+import 'data/user_repository_impl.dart';
+import 'data/settings_repository_impl.dart';
 import 'presentation/screens/agent_profile_screen.dart';
 import 'presentation/screens/checkin_screen.dart';
 import 'presentation/screens/dashboard_screen.dart';
@@ -12,10 +17,18 @@ import 'presentation/screens/login_screen.dart';
 import 'presentation/screens/sc_home_screen.dart';
 import 'presentation/shell/role_shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final ids = seedAgents().map((a) => a.id).toList();
-  AttendanceRepositoryImpl().ensureInit(ids);
+  await FirebaseBootstrap.initialize();
+  await AndroidBackgroundTrackingService.initialize();
+  await AppearanceRepositoryImpl().load();
+  await SettingsRepositoryImpl().load();
+  await UserRepositoryImpl().load();
+  await AgentRepositoryImpl().load();
+  final ids = (await AgentRepositoryImpl().getAgents())
+      .map((a) => a.id)
+      .toList();
+  await AttendanceRepositoryImpl().ensureInit(ids);
   runApp(const AttendanceTrackerApp());
 }
 
@@ -24,8 +37,10 @@ class AttendanceTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final branding = AppearanceRepositoryImpl().current;
+
     return MaterialApp(
-      title: 'MKOPA Attendance Tracker',
+      title: branding.appName,
       theme: appTheme,
       initialRoute: '/login',
       routes: {

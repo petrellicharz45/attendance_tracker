@@ -7,6 +7,7 @@ import '../../data/audit_repository_impl.dart';
 import '../../data/leave_repository_impl.dart';
 import '../../domain/entities/leave.dart';
 import '../../domain/entities/agent.dart';
+import '../widgets/card.dart';
 import '../widgets/pill.dart';
 import '../widgets/section_title.dart';
 
@@ -63,10 +64,10 @@ class _LeaveScreenState extends State<LeaveScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: AppColors.accent,
-                  surface: AppColors.card,
-                ),
-            dialogBackgroundColor: AppColors.card,
+              primary: AppColors.accent,
+              surface: AppColors.card,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.card),
           ),
           child: child!,
         );
@@ -97,23 +98,35 @@ class _LeaveScreenState extends State<LeaveScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SectionTitle('Leave balances'),
+                const SizedBox(height: 6),
                 Text(
-                  'MY LEAVE BALANCES',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.14,
-                    color: AppColors.accent,
-                  ),
+                  'Plan time away and keep store cover visible.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSub),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _balanceCard('Annual', 'AL', balances['AL']!, AppColors.green),
+                    _balanceCard(
+                      'Annual',
+                      'AL',
+                      balances['AL']!,
+                      AppColors.green,
+                    ),
                     const SizedBox(width: 10),
-                    _balanceCard('Sick', 'SL', balances['SL']!, AppColors.yellow),
+                    _balanceCard(
+                      'Sick',
+                      'SL',
+                      balances['SL']!,
+                      AppColors.yellow,
+                    ),
                     const SizedBox(width: 10),
-                    _balanceCard('Maternity', 'ML', balances['ML']!, AppColors.blue),
+                    _balanceCard(
+                      'Maternity',
+                      'ML',
+                      balances['ML']!,
+                      AppColors.blue,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -134,25 +147,11 @@ class _LeaveScreenState extends State<LeaveScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text(
-                      '+ Apply for Leave',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                      ),
-                    ),
+                    child: const Text('Apply for leave'),
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'MY LEAVE HISTORY',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.14,
-                    color: AppColors.accent,
-                  ),
-                ),
+                const SectionTitle('Leave history'),
                 const SizedBox(height: 12),
                 FutureBuilder(
                   future: _leaveRepo.getLeavesForAgent(widget.agentId),
@@ -164,10 +163,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                     if (list.isEmpty) {
                       return Text(
                         'No leave history yet.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.muted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: AppColors.muted),
                       );
                     }
                     return Column(
@@ -175,22 +171,46 @@ class _LeaveScreenState extends State<LeaveScreen> {
                         final col = r.status == 'approved'
                             ? AppColors.green
                             : r.status == 'pending'
-                                ? AppColors.yellow
-                                : AppColors.red;
+                            ? AppColors.yellow
+                            : AppColors.red;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '${r.type} · ${r.from} → ${r.to}',
-                                style: TextStyle(
-                                  color: AppColors.text,
-                                  fontSize: 12,
+                          child: AppCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${r.type} · ${r.from} → ${r.to}',
+                                        style: TextStyle(
+                                          color: AppColors.text,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        r.reason,
+                                        style: TextStyle(
+                                          color: AppColors.textSub,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              Pill(label: r.status, color: col),
-                            ],
+                                const SizedBox(width: 12),
+                                Pill(label: r.status, color: col),
+                              ],
+                            ),
                           ),
                         );
                       }).toList(),
@@ -282,15 +302,10 @@ class _LeaveScreenState extends State<LeaveScreen> {
 
   Widget _balanceCard(String label, String code, int days, Color color) {
     return Expanded(
-      child: Container(
+      child: AppCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               '$days',
@@ -302,9 +317,15 @@ class _LeaveScreenState extends State<LeaveScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              label.toUpperCase(),
+              label,
+              style: TextStyle(fontSize: 11, color: AppColors.textSub),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              code,
               style: TextStyle(
                 fontSize: 10,
+                fontWeight: FontWeight.w700,
                 color: AppColors.muted,
               ),
             ),
@@ -318,8 +339,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.assignment_turned_in,
-            color: AppColors.green, size: 46),
+        Icon(Icons.assignment_turned_in, color: AppColors.green, size: 46),
         const SizedBox(height: 10),
         Text(
           'Leave Submitted',
@@ -364,16 +384,15 @@ class _LeaveScreenState extends State<LeaveScreen> {
               child: ElevatedButton(
                 onPressed: () => setState(() => type = t),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      type == t ? AppColors.accent : AppColors.surface,
-                  foregroundColor:
-                      type == t ? Colors.white : AppColors.textSub,
+                  backgroundColor: type == t
+                      ? AppColors.accent
+                      : AppColors.surface,
+                  foregroundColor: type == t ? Colors.white : AppColors.textSub,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                   side: BorderSide(
-                    color:
-                        type == t ? AppColors.accent : AppColors.border,
+                    color: type == t ? AppColors.accent : AppColors.border,
                     width: 1.5,
                   ),
                 ),
@@ -383,8 +402,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                     t == 'AL'
                         ? 'Annual'
                         : t == 'SL'
-                            ? 'Sick'
-                            : 'Maternity',
+                        ? 'Sick'
+                        : 'Maternity',
                     softWrap: false,
                   ),
                 ),
@@ -398,8 +417,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(8),
           ),
-          padding:
-              const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
           child: Column(
             children: [
               Text(
